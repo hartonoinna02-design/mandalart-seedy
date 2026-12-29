@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mandalart 9-Grid | Harada Method Goal Planner</title>
-  <!-- Google Fonts: Plus Jakarta Sans -->
+  <title>Mandalart 9-Grid | Family Goal Planner (Live Sync)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- html2canvas untuk Export ke PNG -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
@@ -20,393 +18,224 @@
       --white: #ffffff;
       --text-dark: #0f172a;
       --text-muted: #475569;
-      --success: #0ea5e9;
-      --shadow-lg: 0 20px 45px -12px rgba(29, 78, 216, 0.22);
+      --shadow-lg: 0 20px 45px -12px rgba(29, 78, 216, 0.25);
       --shadow-sm: 0 4px 12px rgba(15, 58, 138, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
 
     body {
       min-height: 100vh;
-      background: linear-gradient(145deg, #0b2c6f 0%, #1d4ed8 32%, #93c5fd 72%, #f8fbff 100%);
+      background: linear-gradient(145deg, #0b2c6f 0%, #1d4ed8 34%, #93c5fd 74%, #f8fbff 100%);
       background-attachment: fixed;
       color: var(--text-dark);
       padding: 20px 14px 48px;
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1180px; margin: 0 auto; }
 
-    /* Header */
-    .header {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      border-radius: 20px;
-      padding: 20px 24px;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .brand h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn {
-      border: none;
-      cursor: pointer;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright));
-      color: var(--white);
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4);
-    }
-
-    .btn-outline {
-      background: var(--white);
-      color: var(--blue-deep);
-      border: 1.5px solid var(--blue-border);
-    }
-
-    .btn-outline:hover {
-      background: var(--blue-soft);
-      border-color: var(--blue-bright);
-    }
-
-    .btn-danger {
-      background: #fff1f2;
-      color: #be123c;
-      border: 1.5px solid #fecdd3;
-    }
-
-    .btn-danger:hover {
-      background: #ffe4e6;
-    }
-
-    /* Progress & Board Switcher */
-    .toolbar {
-      background: rgba(255, 255, 255, 0.92);
+    .overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(145deg, rgba(11, 44, 111, 0.92), rgba(29, 78, 216, 0.85));
       backdrop-filter: blur(12px);
-      border-radius: 16px;
-      padding: 14px 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 100;
     }
+    .overlay.hidden { display: none; }
 
-    .progress-wrap {
-      flex: 1;
-      min-width: 240px;
+    .welcome-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 24px; padding: 28px 26px;
+      width: 100%; max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
     }
-
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--blue-deep);
+    .welcome-card h2 {
+      font-size: 1.55rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
     }
+    .welcome-card p { font-size: 0.88rem; font-weight: 600; color: var(--text-muted); margin-bottom: 18px; }
 
-    .progress-track {
-      height: 10px;
-      background: #dbeafe;
-      border-radius: 999px;
-      overflow: hidden;
+    .add-user-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .add-user-row input {
+      flex: 1; padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--blue-border); font-size: 0.9rem; font-weight: 600; outline: none;
+    }
+    .add-user-row input:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+
+    .profile-list { display: grid; gap: 10px; max-height: 280px; overflow-y: auto; }
+    .profile-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #f8fbff, #eff6ff);
+      border: 1.5px solid #bfdbfe; cursor: pointer; transition: all 0.18s ease;
+    }
+    .profile-item:hover { border-color: var(--blue-primary); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .profile-meta { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright));
+      color: var(--white); font-weight: 800; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .profile-name { font-size: 0.95rem; font-weight: 800; color: var(--blue-deep); }
+    .profile-sub { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+    .empty-profiles {
+      text-align: center; padding: 18px; font-size: 0.85rem; font-weight: 600;
+      color: var(--text-muted); background: #f8fafc; border-radius: 12px; border: 1.5px dashed #cbd5e1;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright), #38bdf8);
-      border-radius: 999px;
-      transition: width 0.3s ease;
+    .header {
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 20px;
+      padding: 18px 22px; box-shadow: var(--shadow-lg);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 14px;
     }
-
-    .hint {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
+    .brand h1 {
+      font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .brand p { font-size: 0.83rem; font-weight: 700; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .user-badge { display: inline-block; background: #dbeafe; color: var(--blue-deep); padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+    .sync-badge { display: inline-block; background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
 
-    /* 9x9 Mandalart Wrapper */
-    .board-scroll {
-      overflow-x: auto;
-      padding-bottom: 8px;
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none; cursor: pointer; padding: 9px 13px; border-radius: 10px;
+      font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: all 0.18s ease;
     }
+    .btn-primary { background: linear-gradient(135deg, var(--blue-deep), var(--blue-bright)); color: var(--white); box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-outline { background: var(--white); color: var(--blue-deep); border: 1.5px solid var(--blue-border); }
+    .btn-outline:hover { background: var(--blue-soft); border-color: var(--blue-bright); }
+    .btn-danger { background: #fff1f2; color: #be123c; border: 1.5px solid #fecdd3; }
 
+    .tabs-bar {
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px);
+      border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--blue-border); background: var(--white); color: var(--blue-deep);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue-primary)); color: var(--white); border-color: transparent; }
+    .tab-add { background: #eff6ff; border: 1.5px dashed #3b82f6; color: var(--blue-primary); }
+
+    .toolbar {
+      background: rgba(255, 255, 255, 0.92); border-radius: 16px; padding: 14px 20px;
+      box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 14px; margin-bottom: 16px;
+    }
+    .progress-wrap { flex: 1; min-width: 240px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--blue-deep); margin-bottom: 6px; }
+    .progress-track { height: 10px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue-deep), var(--blue-bright), #38bdf8); border-radius: 999px; transition: width 0.3s ease; }
+    .board-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .board-scroll { overflow-x: auto; padding-bottom: 8px; }
     .mandalart-frame {
       background: linear-gradient(160deg, rgba(255,255,255,0.98), rgba(239,246,255,0.96));
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow-lg);
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      min-width: 860px;
+      border-radius: 22px; padding: 16px; box-shadow: var(--shadow-lg);
+      border: 2px solid rgba(255, 255, 255, 0.9); min-width: 860px;
     }
-
-    .outer-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
+    .outer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .sub-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      padding: 6px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #eff6ff, #dbeafe);
-      border: 1.5px solid #bfdbfe;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px;
+      border-radius: 14px; background: linear-gradient(145deg, #eff6ff, #dbeafe); border: 1.5px solid #bfdbfe;
     }
+    .sub-grid.center-block { background: linear-gradient(145deg, #1d4ed8, #0f3a8a); border-color: #1e40af; }
 
-    .sub-grid.center-block {
-      background: linear-gradient(145deg, #1d4ed8, #0f3a8a);
-      border-color: #1e40af;
-      box-shadow: 0 10px 24px rgba(15, 58, 138, 0.25);
-    }
-
-    .cell {
-      position: relative;
-      background: var(--white);
-      border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
-      min-height: 76px;
-      display: flex;
-      flex-direction: column;
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-    }
-
-    .cell:focus-within {
-      border-color: var(--blue-bright);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
-    }
-
+    .cell { position: relative; background: var(--white); border-radius: 8px; border: 1.5px solid #cbd5e1; min-height: 76px; display: flex; flex-direction: column; }
+    .cell:focus-within { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22); }
     .cell textarea {
-      width: 100%;
-      height: 100%;
-      min-height: 74px;
-      resize: none;
-      border: none;
-      background: transparent;
-      padding: 8px 7px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      line-height: 1.28;
-      text-align: center;
-      color: var(--text-dark);
-      outline: none;
+      width: 100%; height: 100%; min-height: 74px; resize: none; border: none; background: transparent;
+      padding: 8px 7px; font-size: 0.74rem; font-weight: 600; line-height: 1.28; text-align: center; color: var(--text-dark); outline: none;
     }
+    .cell.main-goal { background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%); border: 2px solid #93c5fd; }
+    .cell.main-goal textarea { font-size: 0.82rem; font-weight: 800; color: var(--blue-deep); }
+    .cell.pillar-source { background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%); border: 1.5px solid #60a5fa; }
+    .cell.pillar-source textarea { font-weight: 700; color: #1e3a8a; }
+    .cell.pillar-mirror { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); border: 1.5px solid #1e40af; }
+    .cell.pillar-mirror textarea { color: var(--white); font-weight: 700; }
+    .cell.pillar-mirror textarea::placeholder { color: rgba(255, 255, 255, 0.75); }
 
-    .cell textarea::placeholder {
-      color: #94a3b8;
-      font-weight: 500;
-    }
-
-    /* Main Goal Cell (tengah-tengah 9x9) */
-    .cell.main-goal {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-      border: 2px solid #93c5fd;
-    }
-
-    .cell.main-goal textarea {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--blue-deep);
-    }
-
-    /* 8 Pillar Cells (sekeliling tujuan utama) */
-    .cell.pillar-source {
-      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
-      border: 1.5px solid #60a5fa;
-    }
-
-    .cell.pillar-source textarea {
-      font-weight: 700;
-      color: #1e3a8a;
-    }
-
-    /* Mirror Pillar Cell (tengah di 8 grid luar) */
-    .cell.pillar-mirror {
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-      border: 1.5px solid #1e40af;
-    }
-
-    .cell.pillar-mirror textarea {
-      color: var(--white);
-      font-weight: 700;
-    }
-
-    .cell.pillar-mirror textarea::placeholder {
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    /* Checklist toggle untuk 64 aksi */
     .check-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      border: 1.5px solid #93c5fd;
-      background: rgba(255, 255, 255, 0.9);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: transparent;
-      transition: all 0.15s ease;
-      padding: 0;
+      position: absolute; top: 4px; right: 4px; width: 17px; height: 17px; border-radius: 50%;
+      border: 1.5px solid #93c5fd; background: rgba(255, 255, 255, 0.9); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: transparent; padding: 0;
     }
-
-    .check-btn:hover {
-      border-color: var(--blue-primary);
-      transform: scale(1.08);
-    }
-
-    .cell.done {
-      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-      border-color: #0284c7;
-    }
-
-    .cell.done textarea {
-      color: #0369a1;
-      text-decoration: line-through;
-    }
-
-    .cell.done .check-btn {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: #0284c7;
-      color: #fff;
-    }
-
-    .badge-num {
-      position: absolute;
-      top: 4px;
-      left: 5px;
-      font-size: 0.62rem;
-      font-weight: 800;
-      color: #60a5fa;
-      pointer-events: none;
-    }
-
-    .cell.pillar-mirror .badge-num {
-      color: rgba(255, 255, 255, 0.65);
-    }
+    .cell.done { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-color: #0284c7; }
+    .cell.done textarea { color: #0369a1; text-decoration: line-through; }
+    .cell.done .check-btn { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #0284c7; color: #fff; }
+    .badge-num { position: absolute; top: 4px; left: 5px; font-size: 0.62rem; font-weight: 800; color: #60a5fa; pointer-events: none; }
+    .cell.pillar-mirror .badge-num { color: rgba(255, 255, 255, 0.65); }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
+      position: fixed; bottom: 20px; right: 20px;
       background: linear-gradient(135deg, var(--blue-deep), var(--blue-primary));
-      color: var(--white);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.25s ease;
+      color: var(--white); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-lg);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.25s ease; z-index: 200;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    input[type="file"] {
-      display: none;
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    input[type="file"] { display: none; }
   </style>
 </head>
 <body>
+  <div class="overlay" id="profileOverlay">
+    <div class="welcome-card">
+      <h2>Siapa yang mau bikin Goal?</h2>
+      <p>Semua goal tersinkron otomatis antar HP. Pilih namamu atau buat baru di bawah.</p>
+      <div class="add-user-row">
+        <input type="text" id="newUserName" placeholder="Contoh: Hartono, Istri, dll..." onkeydown="if(event.key==='Enter') addUser()" />
+        <button class="btn btn-primary" onclick="addUser()">+ Masuk</button>
+      </div>
+      <div class="profile-list" id="profileList"></div>
+    </div>
+  </div>
+
   <div class="container">
-    <!-- Header -->
     <header class="header">
       <div class="brand">
         <h1>Mandalart 9-Grid</h1>
-        <p>Harada Method / Open Window 64 — Tersimpan Otomatis di Browser</p>
+        <p>
+          <span>Goal milik: <span class="user-badge" id="currentUserName">-</span></span>
+          <span class="sync-badge" id="syncStatus">☁️ Siap</span>
+        </p>
       </div>
       <div class="actions">
+        <button class="btn btn-outline" onclick="syncFromCloud(true)">↻ Refresh Data</button>
+        <button class="btn btn-outline" onclick="openProfilePicker()">👥 Ganti / Lihat Semua</button>
         <button class="btn btn-primary" onclick="exportPNG()">📸 Download PNG</button>
-        <button class="btn btn-outline" onclick="exportJSON()">💾 Backup JSON</button>
-        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Import JSON</button>
-        <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
-        <button class="btn btn-danger" onclick="resetBoard()">🗑️ Reset</button>
+        <button class="btn btn-outline" onclick="exportAllJSON()">💾 Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Import</button>
+        <input type="file" id="importFile" accept=".json" onchange="importAllJSON(event)" />
       </div>
     </header>
 
-    <!-- Progress Bar -->
+    <div class="tabs-bar" id="tabsBar"></div>
+
     <section class="toolbar">
       <div class="progress-wrap">
         <div class="progress-label">
-          <span>Progres 64 Aksi Konkret</span>
+          <span id="boardTitleLabel">Progres 64 Aksi</span>
           <span id="progressText">0 / 64 (0%)</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
-      <div class="hint">
-        💡 Ketik 8 pilar di kotak tengah biru, otomatis tersalin ke 8 grid luar. Klik bulat kecil di pojok kanan atas untuk centang selesai.
+      <div class="board-actions">
+        <button class="btn btn-outline" onclick="renameActiveBoard()">✏️ Ganti Nama Goal</button>
+        <button class="btn btn-danger" onclick="deleteActiveBoard()">🗑️ Hapus Goal</button>
       </div>
     </section>
 
-    <!-- 9x9 Grid -->
     <div class="board-scroll">
       <div class="mandalart-frame" id="captureArea">
         <div class="outer-grid" id="outerGrid"></div>
@@ -414,40 +243,116 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">Tersimpan otomatis!</div>
+  <div class="toast" id="toast">Tersimpan!</div>
 
   <script>
-    const STORAGE_KEY = 'mandalart_9grid_v1';
+    // TEMPEL WEB APP URL DARI GOOGLE APPS SCRIPT DI SINI:
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx9HXMVN5HvhRQCBJxxfMJXfUvmjTWRQh0h_SHS4pftJlAFyfmSF4LQZ2oCMHgb7ZVi/exec';
 
-    // Mapping 8 posisi sekeliling kotak tengah (index 4)
+    const DB_KEY = 'mandalart_family_db_v2';
     const pillarPositions = [0, 1, 2, 3, 5, 6, 7, 8];
 
-    // State default: 9 blok x 9 sel
-    let state = loadState();
+    let db = loadLocalDB();
+    let activeUserId = null;
+    let activeBoardId = null;
+    let saveTimer = null;
+    let isSaving = false;
 
-    function createEmptyState() {
+    function uid(prefix) { return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000); }
+    function createEmptyBoard(title = 'Goal 2027') {
       return {
+        id: uid('b'), title,
         cells: Array.from({ length: 9 }, () => Array(9).fill('')),
         done: Array.from({ length: 9 }, () => Array(9).fill(false))
       };
     }
 
-    function loadState() {
+    function loadLocalDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(DB_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.cells) && Array.isArray(parsed.done)) {
-            return parsed;
-          }
+          if (parsed && Array.isArray(parsed.users)) return parsed;
         }
       } catch (e) {}
-      return createEmptyState();
+      return { users: [], updatedAt: 0 };
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateProgress();
+    function setSyncBadge(text) {
+      const el = document.getElementById('syncStatus');
+      if (el) el.textContent = text;
+    }
+
+    function saveDB(immediate = false) {
+      db.updatedAt = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+
+      if (!API_URL || API_URL.includes('TEMPEL_')) {
+        setSyncBadge('💾 Lokal (URL belum diisi)');
+        return;
+      }
+
+      setSyncBadge('🔄 Menyimpan...');
+      clearTimeout(saveTimer);
+      const delay = immediate ? 50 : 900;
+      saveTimer = setTimeout(() => pushToCloud(), delay);
+    }
+
+    async function pushToCloud() {
+      if (!API_URL || API_URL.includes('TEMPEL_')) return;
+      isSaving = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(db)
+        });
+        const json = await res.json();
+        if (json.ok) {
+          db.updatedAt = json.updatedAt;
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+          setSyncBadge('☁️ Tersinkron');
+        } else {
+          setSyncBadge('⚠️ Gagal sync');
+        }
+      } catch (e) {
+        setSyncBadge('⚠️ Offline');
+      } finally {
+        isSaving = false;
+      }
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      if (!API_URL || API_URL.includes('TEMPEL_') || isSaving) return;
+      try {
+        setSyncBadge('🔄 Memuat...');
+        const res = await fetch(API_URL + '?t=' + Date.now());
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.users)) {
+          if ((remote.updatedAt || 0) > (db.updatedAt || 0) || showMsg) {
+            db = remote;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            if (document.getElementById('profileOverlay').classList.contains('hidden')) {
+              const u = getActiveUser();
+              if (u) {
+                renderTabs();
+                // Hindari overwrite fokus saat user sedang mengetik
+                if (document.activeElement.tagName !== 'TEXTAREA') {
+                  renderGrid();
+                }
+              } else {
+                openProfilePicker();
+              }
+            } else {
+              renderProfileList();
+            }
+          }
+          setSyncBadge('☁️ Tersinkron');
+          if (showMsg) showToast('Data terbaru berhasil dimuat!');
+        }
+      } catch (e) {
+        setSyncBadge('⚠️ Offline');
+      }
     }
 
     function showToast(msg) {
@@ -458,18 +363,149 @@
       window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
     }
 
+    function getActiveUser() { return db.users.find(u => u.id === activeUserId); }
+    function getActiveBoard() {
+      const u = getActiveUser();
+      if (!u) return null;
+      return u.boards.find(b => b.id === activeBoardId) || u.boards[0];
+    }
+
+    function openProfilePicker() {
+      renderProfileList();
+      document.getElementById('profileOverlay').classList.remove('hidden');
+    }
+    function closeProfilePicker() {
+      document.getElementById('profileOverlay').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function renderProfileList() {
+      const list = document.getElementById('profileList');
+      list.innerHTML = '';
+      if (db.users.length === 0) {
+        list.innerHTML = '<div class="empty-profiles">Belum ada nama tersimpan. Ketik nama di atas untuk mulai membuat Goal!</div>';
+        return;
+      }
+      db.users.forEach(user => {
+        const item = document.createElement('div');
+        item.className = 'profile-item';
+        const mainGoals = user.boards.map(b => b.cells[4][4] || b.title).filter(Boolean).join(', ');
+        const initial = (user.name || '?').trim().charAt(0).toUpperCase();
+        item.innerHTML = `
+          <div class="profile-meta">
+            <div class="avatar">${initial}</div>
+            <div>
+              <div class="profile-name">${escapeHtml(user.name)}</div>
+              <div class="profile-sub">${user.boards.length} Goal • ${escapeHtml(mainGoals || 'Belum diisi')}</div>
+            </div>
+          </div>
+          <span style="font-size:0.8rem;font-weight:800;color:#1d4ed8;">Buka →</span>
+        `;
+        item.onclick = () => selectUser(user.id);
+        list.appendChild(item);
+      });
+    }
+
+    function addUser() {
+      const input = document.getElementById('newUserName');
+      const name = input.value.trim();
+      if (!name) return;
+      const existing = db.users.find(u => u.name.toLowerCase() === name.toLowerCase());
+      if (existing) { input.value = ''; selectUser(existing.id); return; }
+      const newUser = { id: uid('u'), name, boards: [createEmptyBoard('Goal 2027')] };
+      db.users.push(newUser);
+      saveDB(true);
+      input.value = '';
+      selectUser(newUser.id);
+      showToast(`Selamat datang, ${name}!`);
+    }
+
+    function selectUser(userId) {
+      activeUserId = userId;
+      const u = getActiveUser();
+      if (!u) return;
+      if (!u.boards.length) u.boards.push(createEmptyBoard('Goal Utama'));
+      activeBoardId = u.boards[0].id;
+      document.getElementById('currentUserName').textContent = u.name;
+      closeProfilePicker();
+      renderTabs();
+      renderGrid();
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById('tabsBar');
+      const u = getActiveUser();
+      if (!u) return;
+      bar.innerHTML = '';
+      u.boards.forEach(board => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (board.id === activeBoardId ? ' active' : '');
+        btn.textContent = board.title;
+        btn.onclick = () => { activeBoardId = board.id; renderTabs(); renderGrid(); };
+        bar.appendChild(btn);
+      });
+      const addBtn = document.createElement('button');
+      addBtn.className = 'tab-btn tab-add';
+      addBtn.textContent = '+ Goal Baru';
+      addBtn.onclick = addNewBoard;
+      bar.appendChild(addBtn);
+    }
+
+    function addNewBoard() {
+      const u = getActiveUser();
+      if (!u) return;
+      const title = prompt('Nama Goal / Board baru:', `Goal ${u.boards.length + 1}`);
+      if (!title || !title.trim()) return;
+      const newBoard = createEmptyBoard(title.trim());
+      u.boards.push(newBoard);
+      activeBoardId = newBoard.id;
+      saveDB(true);
+      renderTabs();
+      renderGrid();
+      showToast('Goal baru ditambahkan!');
+    }
+
+    function renameActiveBoard() {
+      const board = getActiveBoard();
+      if (!board) return;
+      const newTitle = prompt('Ganti nama Goal:', board.title);
+      if (!newTitle || !newTitle.trim()) return;
+      board.title = newTitle.trim();
+      saveDB(true);
+      renderTabs();
+      updateProgress();
+    }
+
+    function deleteActiveBoard() {
+      const u = getActiveUser();
+      const board = getActiveBoard();
+      if (!u || !board) return;
+      if (u.boards.length <= 1) { alert('Minimal harus ada 1 board.'); return; }
+      if (confirm(`Hapus board "${board.title}"?`)) {
+        u.boards = u.boards.filter(b => b.id !== board.id);
+        activeBoardId = u.boards[0].id;
+        saveDB(true);
+        renderTabs();
+        renderGrid();
+        showToast('Board dihapus.');
+      }
+    }
+
     function renderGrid() {
+      const board = getActiveBoard();
       const outer = document.getElementById('outerGrid');
       outer.innerHTML = '';
+      if (!board) return;
 
       for (let b = 0; b < 9; b++) {
         const sub = document.createElement('div');
         sub.className = 'sub-grid' + (b === 4 ? ' center-block' : '');
-
         for (let c = 0; c < 9; c++) {
           const cell = document.createElement('div');
           cell.className = 'cell';
-
           const isMainGoal = (b === 4 && c === 4);
           const isPillarSource = (b === 4 && c !== 4);
           const isPillarMirror = (b !== 4 && c === 4);
@@ -478,145 +514,109 @@
           if (isMainGoal) cell.classList.add('main-goal');
           if (isPillarSource) cell.classList.add('pillar-source');
           if (isPillarMirror) cell.classList.add('pillar-mirror');
-          if (isActionCell && state.done[b][c]) cell.classList.add('done');
+          if (isActionCell && board.done[b][c]) cell.classList.add('done');
 
-          // Badge nomor untuk pilar
           if (isPillarSource) {
-            const num = document.createElement('span');
-            num.className = 'badge-num';
-            num.textContent = 'P' + (pillarPositions.indexOf(c) + 1);
-            cell.appendChild(num);
+            const num = document.createElement('span'); num.className = 'badge-num';
+            num.textContent = 'P' + (pillarPositions.indexOf(c) + 1); cell.appendChild(num);
           } else if (isPillarMirror) {
-            const num = document.createElement('span');
-            num.className = 'badge-num';
-            num.textContent = 'P' + (pillarPositions.indexOf(b) + 1);
-            cell.appendChild(num);
+            const num = document.createElement('span'); num.className = 'badge-num';
+            num.textContent = 'P' + (pillarPositions.indexOf(b) + 1); cell.appendChild(num);
           }
 
           const ta = document.createElement('textarea');
-          ta.value = state.cells[b][c] || '';
-          ta.dataset.block = b;
-          ta.dataset.cell = c;
-
-          if (isMainGoal) {
-            ta.placeholder = 'TUJUAN UTAMA';
-          } else if (isPillarSource) {
-            ta.placeholder = 'Pilar ' + (pillarPositions.indexOf(c) + 1);
-          } else if (isPillarMirror) {
-            ta.placeholder = 'Pilar ' + (pillarPositions.indexOf(b) + 1);
-            ta.readOnly = true;
-          } else {
-            ta.placeholder = 'Aksi...';
-          }
+          ta.value = board.cells[b][c] || '';
+          ta.dataset.block = b; ta.dataset.cell = c;
+          if (isMainGoal) ta.placeholder = 'TUJUAN UTAMA';
+          else if (isPillarSource) ta.placeholder = 'Pilar ' + (pillarPositions.indexOf(c) + 1);
+          else if (isPillarMirror) { ta.placeholder = 'Pilar ' + (pillarPositions.indexOf(b) + 1); ta.readOnly = true; }
+          else ta.placeholder = 'Aksi...';
 
           ta.addEventListener('input', (e) => {
             const val = e.target.value;
-            state.cells[b][c] = val;
-
-            // Sinkronisasi otomatis dari 8 pilar tengah ke 8 grid luar
+            board.cells[b][c] = val;
             if (isPillarSource) {
-              state.cells[c][4] = val;
+              board.cells[c][4] = val;
               const mirrorEl = document.querySelector(`textarea[data-block="${c}"][data-cell="4"]`);
               if (mirrorEl) mirrorEl.value = val;
             }
-            saveState();
+            saveDB(false);
           });
 
           cell.appendChild(ta);
 
-          // Tombol centang selesai untuk 64 aksi
           if (isActionCell) {
             const chk = document.createElement('button');
-            chk.type = 'button';
-            chk.className = 'check-btn';
-            chk.title = 'Tandai selesai';
-            chk.innerHTML = '✓';
+            chk.type = 'button'; chk.className = 'check-btn'; chk.innerHTML = '✓';
             chk.addEventListener('click', () => {
-              state.done[b][c] = !state.done[b][c];
-              cell.classList.toggle('done', state.done[b][c]);
-              saveState();
+              board.done[b][c] = !board.done[b][c];
+              cell.classList.toggle('done', board.done[b][c]);
+              saveDB(true);
+              updateProgress();
             });
             cell.appendChild(chk);
           }
-
           sub.appendChild(cell);
         }
         outer.appendChild(sub);
       }
-
       updateProgress();
     }
 
     function updateProgress() {
+      const board = getActiveBoard();
+      if (!board) return;
       let totalDone = 0;
       for (let b = 0; b < 9; b++) {
         if (b === 4) continue;
-        for (let c = 0; c < 9; c++) {
-          if (c === 4) continue;
-          if (state.done[b][c]) totalDone++;
-        }
+        for (let c = 0; c < 9; c++) { if (c !== 4 && board.done[b][c]) totalDone++; }
       }
       const pct = Math.round((totalDone / 64) * 100);
+      document.getElementById('boardTitleLabel').textContent = `Progres: ${board.title}`;
       document.getElementById('progressText').textContent = `${totalDone} / 64 (${pct}%)`;
       document.getElementById('progressFill').style.width = `${pct}%`;
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    function exportAllJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mandalart-9grid-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON berhasil diunduh!');
+      const a = document.createElement('a'); a.href = url;
+      a.download = `mandalart-family-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('Backup diunduh!');
     }
 
-    function importJSON(event) {
+    function importAllJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.cells) && Array.isArray(parsed.done)) {
-            state = parsed;
-            saveState();
-            renderGrid();
-            showToast('Data JSON berhasil dimuat!');
-          } else {
-            alert('Format file JSON tidak valid.');
-          }
-        } catch (err) {
-          alert('Gagal membaca file JSON.');
-        }
+          if (parsed && Array.isArray(parsed.users)) {
+            db = parsed; saveDB(true); openProfilePicker(); showToast('Data berhasil dimuat!');
+          } else alert('Format JSON tidak sesuai.');
+        } catch (err) { alert('Gagal membaca JSON.'); }
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      reader.readAsText(file); event.target.value = '';
     }
 
     function exportPNG() {
       const area = document.getElementById('captureArea');
-      showToast('Menyiapkan gambar PNG...');
+      const u = getActiveUser(); const board = getActiveBoard();
+      showToast('Menyiapkan PNG...');
       html2canvas(area, { scale: 2, backgroundColor: '#ffffff' }).then((canvas) => {
         const link = document.createElement('a');
-        link.download = `mandalart-9grid-${new Date().toISOString().slice(0, 10)}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('Gambar PNG berhasil diunduh!');
+        link.download = `mandalart-${(u?.name || 'goal')}-${(board?.title || 'board')}.png`;
+        link.href = canvas.toDataURL('image/png'); link.click();
+        showToast('PNG berhasil diunduh!');
       });
     }
 
-    function resetBoard() {
-      if (confirm('Yakin mau menghapus semua isi 9-Grid dan mulai dari awal?')) {
-        state = createEmptyState();
-        saveState();
-        renderGrid();
-        showToast('Papan berhasil direset.');
-      }
-    }
-
-    renderGrid();
+    // Load awal dari cloud + auto-refresh tiap 15 detik
+    openProfilePicker();
+    syncFromCloud(false);
+    setInterval(() => syncFromCloud(false), 15000);
   </script>
 </body>
 </html>
